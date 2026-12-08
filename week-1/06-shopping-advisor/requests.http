@@ -1,0 +1,50 @@
+### Acceptance tests for POST /shopping/chat
+@base = http://localhost:3006
+
+### 1. Price of MacBook Air -> internal lookup, INR 90,000
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{"prompt":"What is the price of the MacBook Air?"}
+
+### 2. Laptops <= 60000 -> Lenovo, ASUS, Dell (Dell out of stock)
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{"prompt":"Which laptops do you have under or equal to INR 60,000?"}
+
+### 3. Dell availability -> out of stock
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{"prompt":"Is the Dell Inspiron available?"}
+
+### 4. Available 16GB within 60000 -> ASUS Vivobook
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{"prompt":"I am a software engineering student looking for a laptop within 60000 with at least 16GB RAM. What should I buy from your store?"}
+
+### 5. External comparison -> internal tool + Tavily, model uncertainty disclosed
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{"prompt":"Compare the ASUS Vivobook price in your store with online prices."}
+
+### 6. Laptop and accessories within 60000 -> multiple lookups + bundle total
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{"prompt":"I need a laptop plus a mouse and keyboard, all within INR 60,000. What do you suggest?"}
+
+### 7. General question -> direct answer, no tools
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{"prompt":"What is an operating system?"}
+
+### 8. Empty prompt -> 400
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{"prompt":"   "}

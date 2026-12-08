@@ -1,0 +1,62 @@
+### Acceptance tests for POST /expenses/chat
+@base = http://localhost:3005
+
+### 1. Total -> INR 13,500
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt":"How much have I spent?"}
+
+### 2. Food -> INR 2,200
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt":"How much did I spend on food?"}
+
+### 3. Highest category -> Shopping
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt":"Which category is highest?"}
+
+### 4. Remaining budget -> INR 6,500
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt":"How much budget remains?"}
+
+### 5. Another INR 8,000 -> exceeds by INR 1,500
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt":"Can I spend another INR 8,000?"}
+
+### 6. Suggestions grounded in breakdown
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt":"How can I reduce expenses?"}
+
+### 7. Rent -> no recorded category
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt":"How much did I spend on rent?"}
+
+### 8. Combined question -> multiple tool calls
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt":"Where am I spending the most money and how much budget is left?"}
+
+### 9. Bonus: add_expense WITHOUT authorization -> not added
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt":"Add an expense of INR 500 for food"}
+
+### 10. Bonus: add_expense WITH authorization -> added (in memory, resets on restart)
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt":"Add an expense of INR 500 for food","confirmAddExpense":true}

@@ -1,0 +1,47 @@
+### Acceptance tests for POST /career/analyze
+@base = http://localhost:3003
+
+### 1. Frontend role with React skills -> frontend roadmap
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole":"Frontend Developer","currentSkills":["HTML","CSS","JavaScript","React"],"experienceLevel":"Fresher","location":"Bangalore, India"}
+
+### 2. Backend role with Node.js skills -> backend roadmap
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole":"Backend Developer","currentSkills":["JavaScript","Node.js","Express","MongoDB"],"experienceLevel":"Fresher","location":"India"}
+
+### 3. AI Engineer with no AI skills -> beginner-friendly plan (empty array allowed)
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole":"AI Engineer","currentSkills":[],"experienceLevel":"Fresher","location":"India"}
+
+### 4. Different location -> location-relevant research
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole":"Backend Developer","currentSkills":["Java","Spring Boot"],"experienceLevel":"1 year","location":"Berlin, Germany"}
+
+### 5. Missing target role -> 400
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"currentSkills":["JavaScript"],"experienceLevel":"Fresher","location":"India"}
+
+### 6. currentSkills not an array -> 400
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole":"Backend Developer","currentSkills":"JavaScript","experienceLevel":"Fresher","location":"India"}
+
+### 7. Bonus: weeksAvailable adapts the roadmap
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole":"Data Analyst","currentSkills":["Excel","SQL"],"experienceLevel":"Fresher","location":"Pune, India","weeksAvailable":8}
+
+### 8. Search failure: start the server with TAVILY_API_KEY=invalid and send request 2.
+### The response must say the search failed instead of inventing market data.

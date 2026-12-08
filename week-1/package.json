@@ -1,0 +1,9 @@
+{
+  "name": "ai-engineering-week-1",
+  "private": true,
+  "description": "AI Engineering Week 1 assignments (6 Express + Gemini + LangChain apps)",
+  "scripts": {
+    "install:all": "for d in 0*/; do (cd \"$d\" && npm install) || exit 1; done",
+    "test": "for d in 0*/; do echo \"\\n== $d\"; (cd \"$d\" && GEMINI_API_KEY=${GEMINI_API_KEY:-test} TAVILY_API_KEY=${TAVILY_API_KEY:-test} npm test --silent) || exit 1; done"
+  }
+}
