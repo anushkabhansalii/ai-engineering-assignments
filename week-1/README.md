@@ -47,4 +47,4 @@ The tests need no API keys. They:
 - start the real Express app and check every `200`, `400` and `502` path
 - run the **real LangChain `createAgent` loop** with a scripted chat model, so real tools (and the real `TavilySearch` tool, with only its network call stubbed) execute and their output reaches the final answer
 
-Live answers depend on your Gemini and Tavily keys. Run `requests.http` in each folder to see them and to take the screenshots for submission.
+Live answers depend on your Gemini and Tavily keys. Run `requests.http` in each folder to see them. Recorded live runs (responses plus tool-execution logs) are in [evidence/](evidence), summarised in [TEST_REPORT.md](../TEST_REPORT.md).
