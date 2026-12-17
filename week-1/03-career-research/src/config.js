@@ -6,7 +6,7 @@ for (const key of ["GEMINI_API_KEY", "TAVILY_API_KEY"]) {
   if (!process.env[key]) throw new Error(`Missing ${key}. Copy .env.example to .env and add your keys.`);
 }
 
-export const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+export const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 export const llm = new ChatGoogle({
   model,

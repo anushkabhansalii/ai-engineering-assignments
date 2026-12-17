@@ -5,7 +5,7 @@ if (!process.env.GEMINI_API_KEY) {
   throw new Error("Missing GEMINI_API_KEY. Copy .env.example to .env and add your key.");
 }
 
-export const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+export const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 // Created once and reused by every request.
 // Low temperature keeps grading steadier, but it does not make it deterministic.
