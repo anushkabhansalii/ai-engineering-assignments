@@ -1,12 +1,12 @@
 # Week 3 / 03 Persistent Conversation History (MongoDB): live evidence
 
-Recorded 2026-12-17 21:31 IST against the real running server (live Gemini). API keys were supplied as environment variables and are not shown.
+Recorded 2026-12-18 08:01 IST against the real running server (live Gemini). API keys were supplied as environment variables and are not shown.
 
 ## Persisting turns
 
 ### 1. Fresh ID, first turn -> 1 conversation, 2 messages
 
-`POST /api/tutor/chat` · expected **200**, got **200** · 1.0s · **PASS** (status)
+`POST /api/tutor/chat` · expected **200**, got **200** · 0.6s · **PASS** (status)
 
 Request:
 ```json
@@ -17,7 +17,7 @@ Response:
 ```json
 {
   "conversationId": "3f2c1e9a-8b7d-4c6e-9f10-1a2b3c4d5e6f",
-  "response": "Got it! We will use JavaScript for our examples. \n\nSince you are just starting out, JavaScript is a fantastic choice. It's the language that brings websites to life, handling everything from popup messages to interactive games.\n\nTo get us rolling, here is a quick, runnable example of how JavaScript displays a message on the screen:\n\n```javascript\n// This prints a message to the console\nconsole.log(\"Hello, welcome to coding!\");\n```\n\nWhenever you're ready, let me know what you'd like to learn next—variables, math, or maybe how to make decisions in your code!"
+  "response": "Got it! JavaScript is a fantastic language to start with, and we'll be using it for our examples. \n\nWhenever you're ready, let me know what you'd like to learn or build next!"
 }
 
 // check: conversations=1 messages=2
@@ -32,7 +32,7 @@ Server log:
 
 ### 2. Second turn, same ID -> same metadata, 4 messages
 
-`POST /api/tutor/chat` · expected **200**, got **200** · 1.4s · **PASS** (status)
+`POST /api/tutor/chat` · expected **200**, got **200** · 1.0s · **PASS** (status)
 
 Request:
 ```json
@@ -43,7 +43,7 @@ Response:
 ```json
 {
   "conversationId": "3f2c1e9a-8b7d-4c6e-9f10-1a2b3c4d5e6f",
-  "response": "A **closure** is just a function that remembers and has access to the variables outside of it, even after that outer function has finished running. \n\nThink of it like a backpack the inner function carries around with it.\n\nHere is a tiny example in JavaScript:\n\n```javascript\nfunction createGreeter(name) {\n  // 'name' is in the outer function\n  return function() {\n    console.log(\"Hello, \" + name + \"!\");\n  };\n}\n\n// We save the inner function in a variable\nconst sayHelloToAlice = createGreeter(\"Alice\");\n\n// Even though createGreeter finished running, \n// the inner function remembers \"Alice\"\nsayHelloToAlice(); // Prints: Hello, Alice!\n```\n\nNotice how `sayHelloToAlice` still remembers `\"name\"` even though `createGreeter` is done running. That’s the closure in action! \n\nWant to try tweaking this, or shall we break it down further?"
+  "response": "A **closure** is just a function that remembers and has access to the variables in its outer scope, even after that outer function has finished running. \n\nThink of it like a backpack the inner function carries around with it.\n\nHere is a tiny example in JavaScript:\n\n```javascript\nfunction createGreeter(name) {\n  // 'name' is in the outer function's scope\n  return function() {\n    console.log(\"Hello, \" + name + \"!\");\n  };\n}\n\nconst sayHelloToAlice = createGreeter(\"Alice\");\n\n// Even though createGreeter finished running, \n// the inner function remembers \"Alice\"\nsayHelloToAlice(); // Output: Hello, Alice!\n```\n\nIn this code, `sayHelloToAlice` is a closure. It holds onto the `name` variable (\"Alice\") inside its personal backpack.\n\nWould you like to try changing this, or shall we look at another example?"
 }
 
 // check: conversations=1 messages=4 title='My preferred language is JavaScript.'
@@ -54,7 +54,7 @@ Server log:
 [model input] memory=mongodb id=3f2c1e9a-8b7d-4c6e-9f10-1a2b3c4d5e6f
   system: You are a patient coding tutor for beginners. Explain concep…
   user: My preferred language is JavaScript.
-  assistant: Got it! We will use JavaScript for our examples. Since you a…
+  assistant: Got it! JavaScript is a fantastic language to start with, an…
   user: Show me a tiny closure example in my preferred language.
 ```
 
@@ -62,7 +62,7 @@ Server log:
 
 ### 1. After restart: stored history informs the answer
 
-`POST /api/tutor/chat` · expected **200**, got **200** · 8.0s · **PASS** (status)
+`POST /api/tutor/chat` · expected **200**, got **200** · 1.0s · **PASS** (status)
 
 Request:
 ```json
@@ -84,7 +84,7 @@ Server log:
 [model input] memory=mongodb id=3f2c1e9a-8b7d-4c6e-9f10-1a2b3c4d5e6f
   system: You are a patient coding tutor for beginners. Explain concep…
   user: My preferred language is JavaScript.
-  assistant: Got it! We will use JavaScript for our examples. Since you a…
+  assistant: Got it! JavaScript is a fantastic language to start with, an…
   user: Show me a tiny closure example in my preferred language.
   assistant: A **closure** is just a function that remembers and has acce…
   user: Which language did I say I prefer?
@@ -92,7 +92,7 @@ Server log:
 
 ### 2. Different ID: none of A's messages in context
 
-`POST /api/tutor/chat` · expected **200**, got **200** · 0.7s · **PASS** (status)
+`POST /api/tutor/chat` · expected **200**, got **200** · 0.8s · **PASS** (status)
 
 Request:
 ```json
@@ -103,7 +103,7 @@ Response:
 ```json
 {
   "conversationId": "b7e1c2d3-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
-  "response": "I do not have that context from our conversation history yet. Which programming language do you prefer?"
+  "response": "I do not have that context, as there is no previous conversation history mentioning your preferred language. \n\nWhich language are you planning to learn or work with? Let me know, and we can get started!"
 }
 
 // check: conversations=1 messages=2
@@ -128,12 +128,12 @@ Response:
   {
     "id": "b7e1c2d3-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
     "title": "Which language did I say I prefer?",
-    "updatedAt": "2026-12-17T16:00:31.716Z"
+    "updatedAt": "2026-12-18T02:30:46.268Z"
   },
   {
     "id": "3f2c1e9a-8b7d-4c6e-9f10-1a2b3c4d5e6f",
     "title": "My preferred language is JavaScript.",
-    "updatedAt": "2026-12-17T16:00:29.015Z"
+    "updatedAt": "2026-12-18T02:30:43.499Z"
   }
 ]
 
@@ -155,7 +155,7 @@ Response:
     },
     {
       "role": "assistant",
-      "content": "Got it! We will use JavaScript for our examples. \n\nSince you are just starting out, JavaScript is a fantastic choice. It's the language that brings websites to life, handling everything from popup messages to interactive games.\n\nTo get us rolling, here is a quick, runnable example of how JavaScript displays a message on the screen:\n\n```javascript\n// This prints a message to the console\nconsole.log(\"Hello, welcome to coding!\");\n```\n\nWhenever you're ready, let me know what you'd like to learn next—variables, math, or maybe how to make decisions in your code!"
+      "content": "Got it! JavaScript is a fantastic language to start with, and we'll be using it for our examples. \n\nWhenever you're ready, let me know what you'd like to learn or build next!"
     },
     {
       "role": "user",
@@ -163,7 +163,7 @@ Response:
     },
     {
       "role": "assistant",
-      "content": "A **closure** is just a function that remembers and has access to the variables outside of it, even after that outer function has finished running. \n\nThink of it like a backpack the inner function carries around with it.\n\nHere is a tiny example in JavaScript:\n\n```javascript\nfunction createGreeter(name) {\n  // 'name' is in the outer function\n  return function() {\n    console.log(\"Hello, \" + name + \"!\");\n  };\n}\n\n// We save the inner function in a variable\nconst sayHelloToAlice = createGreeter(\"Alice\");\n\n// Even though createGreeter finished running, \n// the inner function remembers \"Alice\"\nsayHelloToAlice(); // Prints: Hello, Alice!\n```\n\nNotice how `sayHelloToAlice` still remembers `\"name\"` even though `createGreeter` is done running. That’s the closure in action! \n\nWant to try tweaking this, or shall we break it down further?"
+      "content": "A **closure** is just a function that remembers and has access to the variables in its outer scope, even after that outer function has finished running. \n\nThink of it like a backpack the inner function carries around with it.\n\nHere is a tiny example in JavaScript:\n\n```javascript\nfunction createGreeter(name) {\n  // 'name' is in the outer function's scope\n  return function() {\n    console.log(\"Hello, \" + name + \"!\");\n  };\n}\n\nconst sayHelloToAlice = createGreeter(\"Alice\");\n\n// Even though createGreeter finished running, \n// the inner function remembers \"Alice\"\nsayHelloToAlice(); // Output: Hello, Alice!\n```\n\nIn this code, `sayHelloToAlice` is a closure. It holds onto the `name` variable (\"Alice\") inside its personal backpack.\n\nWould you like to try changing this, or shall we look at another example?"
     },
     {
       "role": "user",
@@ -242,7 +242,7 @@ Server log:
 [model input] memory=mongodb id=3f2c1e9a-8b7d-4c6e-9f10-1a2b3c4d5e6f
   system: You are a patient coding tutor for beginners. Explain concep…
   user: My preferred language is JavaScript.
-  assistant: Got it! We will use JavaScript for our examples. Since you a…
+  assistant: Got it! JavaScript is a fantastic language to start with, an…
   user: Show me a tiny closure example in my preferred language.
   assistant: A **closure** is just a function that remembers and has acce…
   user: Which language did I say I prefer?
@@ -255,7 +255,7 @@ Model call failed: API key not valid. Please pass a valid API key.
 
 ### 1. MongoDB stopped: chat -> controlled 500, no false success
 
-`POST /api/tutor/chat` · expected **500**, got **500** · 9.6s · **PASS** (status)
+`POST /api/tutor/chat` · expected **500**, got **500** · 5.0s · **PASS** (status)
 
 Request:
 ```json
@@ -271,15 +271,6 @@ Response:
 
 Server log:
 ```
-[model input] memory=mongodb id=3f2c1e9a-8b7d-4c6e-9f10-1a2b3c4d5e6f
-  system: You are a patient coding tutor for beginners. Explain concep…
-  user: My preferred language is JavaScript.
-  assistant: Got it! We will use JavaScript for our examples. Since you a…
-  user: Show me a tiny closure example in my preferred language.
-  assistant: A **closure** is just a function that remembers and has acce…
-  user: Which language did I say I prefer?
-  assistant: You said your preferred language is JavaScript.
-  user: Is the database up?
 Database error: MongoServerSelectionError
 ```
 
@@ -314,7 +305,7 @@ Response:
     },
     {
       "role": "assistant",
-      "content": "Got it! We will use JavaScript for our examples. \n\nSince you are just starting out, JavaScript is a fantastic choice. It's the language that brings websites to life, handling everything from popup messages to interactive games.\n\nTo get us rolling, here is a quick, runnable example of how JavaScript displays a message on the screen:\n\n```javascript\n// This prints a message to the console\nconsole.log(\"Hello, welcome to coding!\");\n```\n\nWhenever you're ready, let me know what you'd like to learn next—variables, math, or maybe how to make decisions in your code!"
+      "content": "Got it! JavaScript is a fantastic language to start with, and we'll be using it for our examples. \n\nWhenever you're ready, let me know what you'd like to learn or build next!"
     },
     {
       "role": "user",
@@ -322,7 +313,7 @@ Response:
     },
     {
       "role": "assistant",
-      "content": "A **closure** is just a function that remembers and has access to the variables outside of it, even after that outer function has finished running. \n\nThink of it like a backpack the inner function carries around with it.\n\nHere is a tiny example in JavaScript:\n\n```javascript\nfunction createGreeter(name) {\n  // 'name' is in the outer function\n  return function() {\n    console.log(\"Hello, \" + name + \"!\");\n  };\n}\n\n// We save the inner function in a variable\nconst sayHelloToAlice = createGreeter(\"Alice\");\n\n// Even though createGreeter finished running, \n// the inner function remembers \"Alice\"\nsayHelloToAlice(); // Prints: Hello, Alice!\n```\n\nNotice how `sayHelloToAlice` still remembers `\"name\"` even though `createGreeter` is done running. That’s the closure in action! \n\nWant to try tweaking this, or shall we break it down further?"
+      "content": "A **closure** is just a function that remembers and has access to the variables in its outer scope, even after that outer function has finished running. \n\nThink of it like a backpack the inner function carries around with it.\n\nHere is a tiny example in JavaScript:\n\n```javascript\nfunction createGreeter(name) {\n  // 'name' is in the outer function's scope\n  return function() {\n    console.log(\"Hello, \" + name + \"!\");\n  };\n}\n\nconst sayHelloToAlice = createGreeter(\"Alice\");\n\n// Even though createGreeter finished running, \n// the inner function remembers \"Alice\"\nsayHelloToAlice(); // Output: Hello, Alice!\n```\n\nIn this code, `sayHelloToAlice` is a closure. It holds onto the `name` variable (\"Alice\") inside its personal backpack.\n\nWould you like to try changing this, or shall we look at another example?"
     },
     {
       "role": "user",

@@ -65,3 +65,43 @@ PASS 502: error visible, no fabricated reply | Not sent: AI service failed. Noth
 PASS Refresh: saved chats listed again | 3 chats in list
 10/10 checks passed
 ```
+
+## Recorded again with video (18 December)
+
+```
+PASS 01 UI: preview shows 5 days and 7.5 hours
+PASS 01 UI: nothing saved after preview
+PASS 01 UI: nothing saved after regenerate
+PASS 01 UI: confirm saves one AI plan with the edited text
+PASS 01 UI: after the goal was edited, Save is blocked or preview reset
+PASS 02 UI: 5 questions generated and saved
+PASS 02 UI: feedback shown and saved
+PASS 02 UI: count 11 -> visible 400 error
+PASS 02 UI: after refresh, saved feedback is in history
+PASS 03 UI: draft generated, saved as draft (not approved)
+PASS 03 UI: explicit approve stores edited final text separately
+PASS 03 UI: after refresh, approved feedback persists
+12/12 UI checks passed
+PASS Chat A: same UUID in both network requests | a30fa273-2a37-44e7-bf28-98f7e6310603
+PASS Chat A recalls JavaScript | Tutor  You said you prefer JavaScript!   What would you like to do with it today?
+PASS New Chat B: new ID and blank transcript | 129cd6cd-df80-4994-b2b3-2715c4478a0c
+PASS B request carries B's ID
+PASS B gets no A history | Tutor  I do not have that context from our conversation history yet. Which programming language do you prefer?
+PASS Switch back to A restores transcript
+PASS During loading: chat switching and New Chat disabled
+PASS Follow-up in A used A's ID
+PASS Refresh: local chat list gone (no persistence claimed) | 1 chat in list
+9/9 checks passed
+PASS Chat A: same UUID in both network requests | 1eeb2041-c0bd-44b4-adc1-44fdb231218d
+PASS Chat A recalls JavaScript | Tutor  You said you prefer JavaScript!
+PASS New Chat B: new ID and blank transcript | f9cb2d6b-8d43-48f3-b4ec-20080aec0428
+PASS B request carries B's ID
+PASS B gets no A history | Tutor  I do not have that context from our conversation history yet. Which programming language do you prefer?
+PASS Switch back to A restores transcript
+PASS During loading: chat switching and New Chat disabled
+PASS Follow-up in A used A's ID
+PASS Refresh: saved chats listed again | 3 chats in list
+9/9 checks passed
+```
+
+Videos: `videos/`.

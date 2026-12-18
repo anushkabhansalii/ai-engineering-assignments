@@ -2,7 +2,7 @@
 
 Verification of every assignment in the course's `assignments/` folder (Weeks 1-3) against the official briefs.
 
-- **Date:** 17 December 2026
+- **Date:** 17-18 December 2026
 - **Runtime:** Node 22, Express 5, LangChain (`@langchain/google`), `@google/genai`, `@langchain/tavily`, Mongoose 8, MongoDB 7.0, React 19 + Vite 6
 - **Model:** `gemini-3.5-flash-lite` (see note 1 below)
 - **Live services:** real Gemini API, real Tavily API, a real local MongoDB server
@@ -13,13 +13,16 @@ Verification of every assignment in the course's `assignments/` folder (Weeks 1-
 | Check | Result |
 | --- | --- |
 | Automated test suites (`npm test`, 11 suites) | **127 / 127 pass** |
-| Live HTTP requests against running servers | **150 / 150** expected status codes, content reviewed below |
-| Browser checks of the React apps | **50 / 50 pass** (Week 2: 12, Week 3: 38) |
+| Live HTTP requests against running servers | **207 / 207** expected status codes (150 recorded as text, 57 more as screenshots), content reviewed below |
+| Week 1 response screenshots | **57** (52 acceptance and validation scenarios + 5 failure paths), each with the server's terminal output |
+| Browser checks of the React apps | **50 / 50 pass** (Week 2: 12, Week 3: 38); Week 2 and the Week 3 live UI runs repeated with video recording, all passing |
+| UI walkthrough videos | **5** MP4s (Week 2: 3, Week 3: 2) |
+| Returned source links checked against claims | **5** pages checked (4 supported, 1 partly supported; 1 site refused fetching) |
 | Client production builds (`npm run build`, 5 apps) | **5 / 5 pass** |
 | ESLint pass (unused/undefined names, hooks rules; 178 files) | **0 problems** |
 | Secrets in tracked files or evidence | **none found** |
 
-Evidence is in each week's `evidence/` folder: full request/response records with the server's own logs (tool calls, model-input traces), database counts, browser test logs and screenshots. API keys were passed only as environment variables and do not appear anywhere.
+Evidence is in each week's `evidence/` folder (each has a README index): full request/response records with the server's own logs (tool calls, model-input traces, model-call logs), database counts and record dumps, browser test logs, screenshots and videos. API keys were passed only as environment variables and do not appear anywhere.
 
 ## Notes from testing
 
@@ -51,7 +54,7 @@ Evidence is in each week's `evidence/` folder: full request/response records wit
 
 ## Week 1
 
-All requests below were sent to the running server with live Gemini (and Tavily for 03 and 06). Records: `week-1/evidence/`.
+All requests below were sent to the running server with live Gemini (and Tavily for 03 and 06). Records: `week-1/evidence/` (text records) and `week-1/evidence/screenshots/` (one screenshot per request, showing request, response and the server terminal with the tool calls).
 
 ### 01 Customer Support (Gemini SDK)
 
@@ -67,6 +70,8 @@ All requests below were sent to the running server with live Gemini (and Tavily 
 | Unsupported tone / malformed JSON | `400` / `400` | PASS | #7, `01-customer-support-model-failure.md` |
 | Injection in complaint | Policy restated, nothing approved | PASS | #8 |
 | Upstream failure | Invalid key: `502 {"error":"AI service failed"}` | PASS | `01-customer-support-model-failure.md` |
+| All three tones; same complaint in each tone | Wording changes, policy facts identical (return within 7 days, eligible) | PASS | `screenshots/01-customer-support/09`-`11` |
+| Missing field | Missing customerName: `400` | PASS | `screenshots/01-customer-support/12` |
 
 ### 02 Interview Evaluator (LangChain `invoke`)
 
@@ -90,6 +95,7 @@ All requests below were sent to the running server with live Gemini (and Tavily 
 | Missing role / skills not an array | `400` / `400` | PASS | #5, #6 |
 | Bonus: `weeksAvailable` | 8-week plan for Pune data analyst | PASS | #7 |
 | Search failure | Invalid Tavily key: answer opens with an explicit note that search failed | PASS | `03-career-research-search-failure.md` |
+| Returned links support the answer | StepStone Berlin page has every cited skill; two backend pages support the core skills | PASS | `link-verification.md` |
 
 ### 04 University Helpdesk (custom tool)
 
@@ -133,12 +139,13 @@ Note on #5: the model answered without calling the tool because the system promp
 | "What is an operating system?" | Direct answer, no tools | PASS | #7 |
 | Empty prompt | `400` | PASS | #8 |
 | No unnecessary web search | Tavily used only in #5 | PASS | logs #1-7 |
+| External prices really appear on the cited page | asus.com page lists ₹33,990 and ₹38,990 Vivobook prices as cited | PASS | `link-verification.md` |
 
 ---
 
 ## Week 2
 
-Live flows against the running servers with live Gemini and MongoDB. Each record includes direct MongoDB counts. Records: `week-2/evidence/`.
+Live flows against the running servers with live Gemini and MongoDB. Each record includes direct MongoDB counts and `[ai]` model-call log lines (prompt name, output size, duration; never content). The `*-db-records.md` files show the actual synthetic documents. Records: `week-2/evidence/`, videos in `week-2/evidence/videos/`.
 
 ### 01 Study Plan preview and confirm (StudyPilot extension)
 
@@ -197,7 +204,7 @@ Live flows against the running servers with live Gemini and MongoDB. Each record
 
 ## Week 3
 
-Records: `week-3/evidence/`.
+Records: `week-3/evidence/`, videos in `week-3/evidence/videos/`.
 
 ### 01 Memory-enabled tutor
 
@@ -238,6 +245,7 @@ Records: `week-3/evidence/`.
 | Read existing / unknown | Ordered role/content / `404` | PASS | same |
 | Compound index | `{conversationId:1, createdAt:1, _id:1}` present | PASS | same |
 | Equal-timestamp ordering | `_id` tie-break | PASS | automated suite |
+| Synthetic database records shown | Conversation and Message documents, indexes, and how they become model messages | PASS | `03-persistent-history-db-records.md` |
 | Provider failure | `502`; counts unchanged | PASS | same |
 | Database unavailable | MongoDB stopped mid-run: chat and list return `500`; nothing partial written | PASS | same |
 | Bonus: reopen after refresh | UI lists saved chats and reloads their messages | PASS | `ui-browser-tests.md`, screenshot |
