@@ -7,9 +7,9 @@ import { INTERVIEWER_SYSTEM_PROMPT, buildQuestionPrompt } from "../prompts/inter
 import { EVALUATOR_SYSTEM_PROMPT, buildReviewPrompt } from "../prompts/evaluator.prompt.js";
 
 // Runs the AI step and turns provider problems into 502. Database errors still go to the 500 handler.
-async function callModel(res, system, user) {
+async function callModel(res, system, user, label) {
   try {
-    return await generateText(system, user);
+    return await generateText(system, user, label);
   } catch (error) {
     if (!(error instanceof AiServiceError)) throw error;
     console.error(error.message);
@@ -27,7 +27,7 @@ export async function generatePractice(req, res) {
   const profile = await InterviewProfile.findById(req.body.profileId).lean();
   if (!profile) return res.status(404).json({ error: "Profile not found" });
 
-  const questionsText = await callModel(res, INTERVIEWER_SYSTEM_PROMPT, buildQuestionPrompt(profile, req.body.questionCount));
+  const questionsText = await callModel(res, INTERVIEWER_SYSTEM_PROMPT, buildQuestionPrompt(profile, req.body.questionCount), "interviewer");
   if (questionsText === null) return;
 
   const set = await PracticeSet.create({ profileId: profile._id, questionCount: req.body.questionCount, questionsText });
@@ -43,7 +43,7 @@ export async function reviewAnswer(req, res) {
   if (!profile) return res.status(404).json({ error: "Profile not found" });
 
   const input = { question: req.body.question.trim(), answer: req.body.answer.trim(), rubric: req.body.rubric ?? "conceptual" };
-  const feedback = await callModel(res, EVALUATOR_SYSTEM_PROMPT, buildReviewPrompt(profile, input));
+  const feedback = await callModel(res, EVALUATOR_SYSTEM_PROMPT, buildReviewPrompt(profile, input), "evaluator");
   if (feedback === null) return;
 
   const review = await AnswerReview.create({ profileId: profile._id, ...input, feedback });

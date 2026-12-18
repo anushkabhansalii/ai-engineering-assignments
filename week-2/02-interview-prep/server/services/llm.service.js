@@ -29,7 +29,9 @@ export function messageText(message) {
 export class AiServiceError extends Error {}
 
 // Every AI feature goes through here: system prompt + one user message, final text only.
-export async function generateText(systemPrompt, userPrompt) {
+// label names the prompt in the log, e.g. "interviewer". Only sizes and timing are logged, never content.
+export async function generateText(systemPrompt, userPrompt, label = "ai") {
+  const started = Date.now();
   let result;
   try {
     result = await llm.invoke([
@@ -40,6 +42,7 @@ export async function generateText(systemPrompt, userPrompt) {
     throw new AiServiceError(`Gemini call failed: ${error.message}`);
   }
   const text = messageText(result).trim();
+  console.log(`[ai] ${label}: model=${model} inputChars=${userPrompt.length} outputChars=${text.length} ms=${Date.now() - started}`);
   if (!text) throw new AiServiceError("Gemini returned an empty response");
   return text;
 }

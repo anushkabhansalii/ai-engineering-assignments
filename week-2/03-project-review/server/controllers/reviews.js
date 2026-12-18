@@ -15,7 +15,7 @@ export async function generateReview(req, res) {
 
   let draftFeedback;
   try {
-    draftFeedback = await generateText(REVIEWER_SYSTEM_PROMPT, buildReviewPrompt(rubric, submission));
+    draftFeedback = await generateText(REVIEWER_SYSTEM_PROMPT, buildReviewPrompt(rubric, submission), "reviewer");
   } catch (error) {
     if (!(error instanceof AiServiceError)) throw error;
     console.error(error.message);
